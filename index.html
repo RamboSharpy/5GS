@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>5GS · Five Goalscorer Prediction Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #01040e; font-family: 'Barlow', sans-serif; color: #dde8f5; -webkit-font-smoothing: antialiased; }
+    .app { min-height: 100vh; background: radial-gradient(ellipse 80% 50% at 10% 0%, rgba(22,163,74,.07) 0%, transparent 60%), #01040e; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 60px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0 16px; gap: 12px; flex-wrap: wrap; }
+    .logo-group { display: flex; align-items: center; gap: 14px; }
+    .badge { width: 46px; height: 46px; background: linear-gradient(135deg, #16a34a 0%, #064e20 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 0 0 1px rgba(34,197,94,.25), 0 4px 20px rgba(22,163,74,.4); }
+    .logo-text h1 { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 3px; color: #fff; line-height: 1; }
+    .logo-text p { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 3.5px; color: #22c55e; }
+    .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .lock-badge, .open-badge { padding: 4px 12px; border-radius: 20px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1.5px; }
+    .lock-badge { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #f87171; }
+    .open-badge { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.25); color: #4ade80; }
+    .info-banner { background: rgba(10,18,36,.9); backdrop-filter: blur(10px); border-radius: 22px; padding: 14px 20px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .stats-row { display: flex; gap: 22px; flex-wrap: wrap; }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-label { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 2.5px; color: #44627f; text-transform: uppercase; }
+    .stat-number { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1.1; color: #fff; }
+    .stat-number.gold { color: #fbbf24; }
+    .stat-number.green { color: #4ade80; }
+    .timer-box { background: #04081a; border: 1px solid rgba(34,197,94,.2); border-radius: 18px; padding: 8px 18px; text-align: center; min-width: 146px; }
+    .timer-label { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 2px; color: #44627f; }
+    .timer-value { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #facc15; line-height: 1.15; }
+    .timer-locked { color: #ef4444 !important; }
+    .tab-bar { display: flex; gap: 4px; background: #060d1b; border: 1px solid #141f33; border-radius: 50px; padding: 4px; margin-bottom: 18px; }
+    .tab-btn { flex: 1; padding: 9px 4px; background: transparent; border: none; border-radius: 40px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1.5px; color: #5a7a9a; cursor: pointer; transition: all .2s; }
+    .tab-btn.active { background: linear-gradient(135deg, #16a34a, #0a7030); color: #fff; box-shadow: 0 2px 14px rgba(22,163,74,.5); }
+    .card { background: rgba(8,15,30,.9); border: 1px solid #141f33; border-radius: 22px; padding: 20px; margin-bottom: 14px; }
+    .card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 2.8px; color: #3d5a77; text-transform: uppercase; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 2px; color: #3d5a77; }
+    input, select { background: #020710; border: 1px solid #1a2e4a; border-radius: 13px; padding: 10px 13px; color: #e0ecff; font-family: 'Barlow', sans-serif; font-size: 14px; outline: none; width: 100%; }
+    input:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.1); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: 40px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1.2px; border: none; cursor: pointer; transition: all .15s; }
+    .btn-primary { background: linear-gradient(135deg, #16a34a, #0d7a36); color: #fff; box-shadow: 0 3px 12px rgba(22,163,74,.45); }
+    .btn-outline { background: transparent; border: 1px solid #243650; color: #7aa0c4; }
+    .btn-sm { padding: 6px 14px; font-size: 11px; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; background: #0d1829; border: 1px solid #1a2e4a; padding: 3px 11px; border-radius: 30px; font-size: 12px; font-weight: 600; }
+    .chip-scored { background: rgba(22,163,74,.18); border-color: rgba(34,197,94,.35); color: #86efac; }
+    .chip-paid { background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.35); color: #fde068; font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+    .flex-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .alert { padding: 10px 15px; border-radius: 14px; margin-bottom: 12px; font-size: 13px; }
+    .alert-success { background: rgba(22,163,74,.13); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+    .alert-error { background: rgba(239,68,68,.11); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+    .alert-warning { background: rgba(249,115,22,.1); border: 1px solid rgba(249,115,22,.3); color: #fdba74; }
+    .alert-info { background: rgba(59,130,246,.11); border: 1px solid rgba(59,130,246,.3); color: #93c5fd; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 9px 11px; font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 2px; color: #3d5a77; border-bottom: 1px solid #141f33; }
+    td { padding: 9px 11px; border-bottom: 1px solid #0b1526; vertical-align: middle; }
+    .winner-row td { background: rgba(22,163,74,.05); border-left: 2px solid #22c55e; }
+    .score-five { color: #4ade80; text-shadow: 0 0 8px rgba(74,222,128,.4); font-weight: bold; }
+    .fixture-grid { display: grid; grid-template-columns: 80px 1fr auto 1fr; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #0b1526; }
+    .fixture-grid:last-child { border-bottom: none; }
+    .fixture-kickoff { font-size: 11px; color: #fbbf24; font-weight: 600; white-space: nowrap; }
+    .fixture-home { text-align: right; font-weight: 600; }
+    .fixture-away { font-weight: 600; }
+    .fixture-vs { color: #3d5a77; font-size: 11px; font-weight: 700; text-align: center; padding: 0 8px; }
+    .dropdown-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #0b1526; display: flex; justify-content: space-between; }
+    .dropdown-item:hover { background: #0d1829; }
+    .toast-container { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 7px; max-width: 340px; }
+    .toast { padding: 11px 17px; border-radius: 14px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 30px rgba(0,0,0,.5); animation: toastIn .22s ease; }
+    .toast-success { background: #0d3320; border: 1px solid #4ade80; color: #bbf7d0; }
+    .toast-error { background: #3b0a0a; border: 1px solid #ef4444; color: #fecaca; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+    .player-team-badge { color: #5a7a9a; font-size: 10px; margin-left: 6px; }
+    .action-row { margin-top: 16px; }
+    .fixtures-container { max-height: 500px; overflow-y: auto; }
+    .gw-selector { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+// Premier League Teams 2026/27 (20 teams)
+const PL_TEAMS = [
+  "Arsenal", "Aston Villa", "Bournemouth", "Brentford", "Brighton", 
+  "Burnley", "Chelsea", "Crystal Palace", "Everton", "Fulham", 
+  "Leeds United", "Liverpool", "Manchester City", "Manchester United", 
+  "Newcastle", "Nottingham Forest", "Sunderland", "Tottenham", 
+  "West Ham", "Wolverhampton"
+];
+
+// Generate full 10 fixtures per gameweek for all 38 weeks
+const generateFullFixtures = () => {
+  const fixtures = {};
+  const kickoffTimes = ["12:30", "15:00", "15:00", "15:00", "15:00", "15:00", "17:30", "14:00", "16:30", "20:00"];
+  
+  for (let gw = 1; gw <= 38; gw++) {
+    const weekFixtures = [];
+    // Create a rotated fixture list (simple round-robin style for demo)
+    const shuffled = [...PL_TEAMS];
+    // Simple rotation for variety across gameweeks
+    const rotateAmount = (gw * 3) % 19;
+    for (let i = 0; i < rotateAmount; i++) {
+      shuffled.push(shuffled.shift());
+    }
+    
+    for (let i = 0; i < 10; i++) {
+      const homeIdx = i;
+      const awayIdx = i + 10;
+      if (shuffled[homeIdx] && shuffled[awayIdx]) {
+        weekFixtures.push({
+          home: shuffled[homeIdx],
+          away: shuffled[awayIdx],
+          time: kickoffTimes[i % kickoffTimes.length],
+          date: `2026--`
+        });
+      }
+    }
+    fixtures[gw] = weekFixtures;
+  }
+  return fixtures;
+};
+
+// Player database with teams
+const PLAYER_DB_FULL = {
+  "Arsenal": ["Bukayo Saka","Martin Odegaard","Gabriel Jesus","Kai Havertz","Declan Rice","Leandro Trossard","Gabriel Martinelli"],
+  "Liverpool": ["Mohamed Salah","Darwin Nunez","Cody Gakpo","Luis Diaz","Diogo Jota","Alexis Mac Allister"],
+  "Manchester City": ["Erling Haaland","Phil Foden","Kevin De Bruyne","Julian Alvarez","Jeremy Doku","Bernardo Silva"],
+  "Manchester United": ["Marcus Rashford","Bruno Fernandes","Rasmus Hojlund","Alejandro Garnacho","Mason Mount"],
+  "Chelsea": ["Cole Palmer","Christopher Nkunku","Nicolas Jackson","Raheem Sterling","Enzo Fernandez"],
+  "Tottenham": ["Son Heung-min","James Maddison","Richarlison","Dejan Kulusevski","Brennan Johnson"],
+  "Newcastle": ["Alexander Isak","Anthony Gordon","Bruno Guimaraes","Callum Wilson","Harvey Barnes"],
+  "Aston Villa": ["Ollie Watkins","Leon Bailey","Moussa Diaby","Morgan Rogers","Youri Tielemans"],
+  "Brighton": ["Joao Pedro","Kaoru Mitoma","Danny Welbeck","Evan Ferguson","Simon Adingra"],
+  "West Ham": ["Jarrod Bowen","Michail Antonio","Mohammed Kudus","Lucas Paqueta"],
+  "Everton": ["Dominic Calvert-Lewin","Dwight McNeil","Abdoulaye Doucoure"],
+  "Fulham": ["Raul Jimenez","Alex Iwobi","Willian","Andreas Pereira"],
+  "Crystal Palace": ["Jean-Philippe Mateta","Eberechi Eze","Michael Olise","Odsonne Edouard"],
+  "Brentford": ["Ivan Toney","Bryan Mbeumo","Yoane Wissa"],
+  "Wolverhampton": ["Matheus Cunha","Hwang Hee-chan","Pedro Neto"],
+  "Nottingham Forest": ["Taiwo Awoniyi","Morgan Gibbs-White","Callum Hudson-Odoi"],
+  "Bournemouth": ["Dominic Solanke","Justin Kluivert","Marcus Tavernier"],
+  "Burnley": ["Lyle Foster","Zeki Amdouni"],
+  "Leeds United": ["Wilfried Gnonto","Crysencio Summerville"],
+  "Sunderland": ["Jack Clarke","Jobe Bellingham"]
+};
+
+const PLAYER_TO_TEAM = {};
+Object.entries(PLAYER_DB_FULL).forEach(([team, players]) => {
+  players.forEach(p => { PLAYER_TO_TEAM[p] = team; });
+});
+
+const ALL_PLAYERS = [];
+Object.entries(PLAYER_DB_FULL).forEach(([team, players]) => {
+  players.forEach(name => { ALL_PLAYERS.push({ name, team }); });
+});
+
+const norm = s => (s || "").trim().toLowerCase();
+const scoreEntry = (players, scorersArr) => players.filter(p => scorersArr.map(norm).includes(norm(p))).length;
+
+const defaultData = () => ({
+  gameweek: 1, locked: false, bannedPlayers: [], scorers: [], entries: [], history: [],
+  cumulativePrizePot: 0, cumulativeCharityPot: 0, deadlineTimestamp: null, version: Date.now(),
+  fixtures: generateFullFixtures(),
+});
+
+const loadLocal = () => { try { const raw = localStorage.getItem("5gs_core_v5"); if(raw) return { ...defaultData(), ...JSON.parse(raw) }; } catch(e){} return defaultData(); };
+const saveLocal = (d) => localStorage.setItem("5gs_core_v5", JSON.stringify({ ...d, version: d.version || Date.now() }));
+
+// Toast Context
+const { useState, useEffect, useCallback, createContext, useContext } = React;
+const ToastCtx = createContext(null);
+
+const useToast = () => useContext(ToastCtx);
+
+const ToastProvider = ({ children }) => {
+  const [toasts, setToasts] = useState([]);
+  const toast = useCallback((msg, type = "success") => {
+    const id = Date.now();
+    setToasts(prev => [...prev, { id, msg, type }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3600);
+  }, []);
+  return (
+    <ToastCtx.Provider value={toast}>
+      {children}
+      <div className="toast-container">
+        {toasts.map(t => <div key={t.id} className={`toast toast-`}>{t.msg}</div>)}
+      </div>
+    </ToastCtx.Provider>
+  );
+};
+
+// Player Search Component
+const PlayerSearch = ({ value, onChange, placeholder, banned, exclude }) => {
+  const [show, setShow] = useState(false);
+  const [text, setText] = useState(value || "");
+  const [filtered, setFiltered] = useState([]);
+  
+  useEffect(() => {
+    if (text.length >= 2) {
+      let pl = ALL_PLAYERS.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
+      if (banned?.length) pl = pl.filter(p => !banned.includes(p.name));
+      if (exclude?.length) pl = pl.filter(p => !exclude.includes(p.name));
+      setFiltered(pl.slice(0, 15));
+    } else {
+      setFiltered([]);
+    }
+  }, [text, banned, exclude]);
+  
+  const select = (player) => {
+    onChange(player.name);
+    setText(player.name);
+    setShow(false);
+  };
+  
+  return (
+    <div className="form-group" style={{ position: 'relative' }}>
+      <input type="text" value={text} onChange={e => { setText(e.target.value); setShow(e.target.value.length >= 2); }} placeholder={placeholder} onFocus={() => text.length >= 2 && setShow(true)} />
+      {show && filtered.length > 0 && (
+        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#020710', border: '1px solid #1a2e4a', borderRadius: '13px', zIndex: 1000, maxHeight: '200px', overflow: 'auto' }}>
+          {filtered.map(p => (
+            <div key={p.name} className="dropdown-item" onClick={() => select(p)}>
+              <span>{p.name}</span>
+              <span className="player-team-badge">{p.team}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Timer Component with Auto-Lock
+const TimerLock = ({ data, onUpdate }) => {
+  const [display, setDisplay] = useState(null);
+  
+  useEffect(() => {
+    if (!data.deadlineTimestamp || data.locked) return;
+    const interval = setInterval(() => {
+      const diff = data.deadlineTimestamp - Date.now();
+      if (diff <= 0) {
+        if (!data.locked) { onUpdate({ ...data, locked: true }); }
+        setDisplay(null);
+        clearInterval(interval);
+      } else {
+        const hours = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        setDisplay(`::`);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [data.deadlineTimestamp, data.locked, onUpdate]);
+  
+  if (data.locked) return <div className="timer-box"><div className="timer-label">DEADLINE</div><div className="timer-value timer-locked">LOCKED</div></div>;
+  if (!data.deadlineTimestamp) return <div className="timer-box"><div className="timer-label">DEADLINE</div><div className="timer-value" style={{ fontSize: 18 }}>Not set</div></div>;
+  return <div className="timer-box"><div className="timer-label">LOCKS IN</div><div className="timer-value">{display}</div><div className="timer-sub">{new Date(data.deadlineTimestamp).toLocaleString()}</div></div>;
+};
+
+// Enter Panel
+const EnterPanel = ({ data, onUpdate }) => {
+  const toast = useToast();
+  const [name, setName] = useState("");
+  const [picks, setPicks] = useState(["", "", "", "", ""]);
+  const [editMode, setEditMode] = useState(false);
+  
+  useEffect(() => {
+    const savedId = localStorage.getItem("uid_5gs");
+    if (savedId && !editMode && !data.locked) {
+      const existing = data.entries.find(e => e.id === parseInt(savedId));
+      if (existing) {
+        setName(existing.name);
+        setPicks([...existing.players]);
+        setEditMode(true);
+      }
+    }
+  }, []);
+  
+  const bannedNorm = (data.bannedPlayers || []).map(norm);
+  const hasBanned = picks.some(p => p && bannedNorm.includes(norm(p)));
+  const duplicates = picks.filter(Boolean).length !== new Set(picks.filter(Boolean).map(norm)).size;
+  const isValid = name.trim() && picks.every(p => p.trim()) && !hasBanned && !duplicates;
+  
+  const submit = () => {
+    if (!isValid) {
+      if (hasBanned) toast("Contains banned player", "error");
+      else if (duplicates) toast("Duplicate picks", "error");
+      else toast("Fill all 5 players", "error");
+      return;
+    }
+    const trimmedPicks = picks.map(p => p.trim());
+    if (editMode) {
+      const newEntries = data.entries.map(e => e.id === parseInt(localStorage.getItem("uid_5gs")) ? { ...e, name: name.trim(), players: trimmedPicks } : e);
+      onUpdate({ ...data, entries: newEntries });
+      toast("Entry updated!", "success");
+    } else {
+      const newId = Date.now();
+      onUpdate({ ...data, entries: [...data.entries, { id: newId, name: name.trim(), players: trimmedPicks, paid: false }] });
+      localStorage.setItem("uid_5gs", newId);
+      setEditMode(true);
+      toast("Entry submitted!", "success");
+    }
+  };
+  
+  if (data.locked) return <div className="card"><div className="alert alert-warning">⛔ Gameweek {data.gameweek} is LOCKED. Check RESULTS tab.</div></div>;
+  
+  return (
+    <div className="card">
+      <div className="card-title">🏆 PICK 5 GOALSCORERS (GW{data.gameweek})</div>
+      {data.bannedPlayers.length > 0 && <div className="alert alert-warning">Banned: {data.bannedPlayers.join(", ")}</div>}
+      <div className="form-group"><label>Your Name</label><input type="text" value={name} onChange={e => setName(e.target.value)} disabled={editMode} placeholder="Full name" /></div>
+      <div className="grid-2">
+        {picks.map((p, i) => (
+          <div key={i}>
+            <label>Player {i + 1}</label>
+            <PlayerSearch value={p} onChange={v => { let copy = [...picks]; copy[i] = v; setPicks(copy); }} placeholder="Search player..." banned={data.bannedPlayers} exclude={picks.filter((_, idx) => idx !== i)} />
+            {p && <div style={{ marginTop: 4 }}><span className="chip">{p} <span className="player-team-badge">{PLAYER_TO_TEAM[p] || "?"}</span></span></div>}
+          </div>
+        ))}
+      </div>
+      <div className="action-row"><button className="btn btn-primary" disabled={!isValid} onClick={submit}>{editMode ? "UPDATE" : "SUBMIT"}</button></div>
+    </div>
+  );
+};
+
+// Fixtures Tab - Shows ALL 10 fixtures per gameweek
+const FixturesTab = ({ data }) => {
+  const [selectedGW, setSelectedGW] = useState(data.gameweek);
+  const fixtures = data.fixtures || {};
+  const currentFixtures = fixtures[selectedGW] || [];
+  
+  return (
+    <div className="card">
+      <div className="card-title">📅 PREMIER LEAGUE FIXTURES 2026/27</div>
+      <div className="gw-selector">
+        <div className="form-group">
+          <label>Select Gameweek</label>
+          <select value={selectedGW} onChange={e => setSelectedGW(parseInt(e.target.value))}>
+            {Array.from({ length: 38 }, (_, i) => i + 1).map(gw => (
+              <option key={gw} value={gw}>Gameweek {gw} ({fixtures[gw]?.length || 0} matches)</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="card-title" style={{ marginTop: 8, marginBottom: 12 }}>GW{selectedGW} · FULL FIXTURE LIST ({currentFixtures.length} Matches)</div>
+      {currentFixtures.length > 0 ? (
+        <div className="fixtures-container">
+          {currentFixtures.map((f, idx) => (
+            <div key={idx} className="fixture-grid">
+              <div className="fixture-kickoff">{f.time}</div>
+              <div className="fixture-home">{f.home}</div>
+              <div className="fixture-vs">vs</div>
+              <div className="fixture-away">{f.away}</div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="alert alert-info">No fixtures available for this gameweek.</div>
+      )}
+      <div className="muted" style={{ marginTop: 12, fontSize: 11, textAlign: 'center' }}>
+        ⚽ All kick-off times are subject to change. 10 matches per gameweek.
+      </div>
+    </div>
+  );
+};
+
+// Results Tab - ONLY shows when locked with ALL participants and their picks
+const ResultsTab = ({ data }) => {
+  if (!data.locked) {
+    return <div className="card"><div className="alert alert-info">🔒 The gameweek is still open. Results & participant selections will appear once the deadline passes and the gameweek is locked.</div></div>;
+  }
+  
+  const paidCount = data.entries.filter(e => e.paid).length;
+  const sorted = [...data.entries].sort((a, b) => scoreEntry(b.players, data.scorers) - scoreEntry(a.players, data.scorers));
+  const winners = data.entries.filter(e => e.paid && scoreEntry(e.players, data.scorers) === 5);
+  
+  return (
+    <div>
+      <div className="card" style={{ padding: "14px", display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <div>💰 Prize Pot: £{data.cumulativePrizePot.toFixed(2)}</div>
+        <div>❤️ Charity: £{data.cumulativeCharityPot.toFixed(2)}</div>
+        <div>👥 Paid entries: {paidCount}/{data.entries.length}</div>
+      </div>
+      {data.scorers.length > 0 && (
+        <div className="card">
+          <div className="card-title">✅ OFFICIAL SCORERS (GW{data.gameweek})</div>
+          <div className="flex-tags">{data.scorers.map(s => <span key={s} className="chip chip-scored">⚽ {s} <span className="player-team-badge">{PLAYER_TO_TEAM[s] || ""}</span></span>)}</div>
+        </div>
+      )}
+      {winners.length > 0 && <div className="alert alert-success">🏆 {winners.map(w => w.name).join(", ")} scored 5/5 and wins £{data.cumulativePrizePot.toFixed(2)}!</div>}
+      <div className="card">
+        <div className="card-title">📊 ALL PARTICIPANT ENTRIES & RESULTS (GW{data.gameweek})</div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Participant</th><th>5 Picks (with team)</th><th>Score</th><th>Paid</th></tr>
+            </thead>
+            <tbody>
+              {sorted.map((e, idx) => {
+                const sc = scoreEntry(e.players, data.scorers);
+                return (
+                  <tr key={e.id} className={sc === 5 && e.paid ? "winner-row" : ""}>
+                    <td>{idx + 1}</td>
+                    <td><strong>{e.name}</strong></td>
+                    <td><div className="flex-tags">{e.players.map((p, i) => <span key={i} className="chip">{p} <span className="player-team-badge">{PLAYER_TO_TEAM[p] || "?"}</span></span>)}</div></td>
+                    <td className={sc === 5 ? "score-five" : ""}>{sc}/5</td>
+                    <td>{e.paid ? <span className="chip-paid">Paid</span> : <span style={{ color: "#f87171" }}>Not paid</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Admin Panel
+const ADMIN_PIN = "120294";
+const AdminPanel = ({ data, onUpdate }) => {
+  const toast = useToast();
+  const [auth, setAuth] = useState(false);
+  const [pin, setPin] = useState("");
+  const [scorerInput, setScorerInput] = useState("");
+  const [banInput, setBanInput] = useState("");
+  const [deadlineInput, setDeadlineInput] = useState("");
+  
+  if (!auth) {
+    return (
+      <div className="card">
+        <div className="card-title">🔐 ADMIN ACCESS</div>
+        <input type="password" placeholder="PIN (120294)" value={pin} onChange={e => setPin(e.target.value)} />
+        <button className="btn btn-primary" style={{ marginTop: 10 }} onClick={() => { if (pin === ADMIN_PIN) setAuth(true); else toast("Wrong code", "error"); }}>Verify</button>
+      </div>
+    );
+  }
+  
+  const togglePaid = (id) => onUpdate({ ...data, entries: data.entries.map(e => e.id === id ? { ...e, paid: !e.paid } : e) });
+  const addScorer = () => { const s = scorerInput.trim(); if (!s) return; if (data.scorers.includes(s)) { toast("Already added", "warning"); return; } onUpdate({ ...data, scorers: [...data.scorers, s] }); setScorerInput(""); };
+  const removeScorer = (s) => onUpdate({ ...data, scorers: data.scorers.filter(x => x !== s) });
+  const addBan = () => { const b = banInput.trim(); if (!b || data.bannedPlayers.includes(b)) return; onUpdate({ ...data, bannedPlayers: [...data.bannedPlayers, b] }); setBanInput(""); };
+  const removeBan = (b) => onUpdate({ ...data, bannedPlayers: data.bannedPlayers.filter(x => x !== b) });
+  const setDeadline = () => { if (!deadlineInput) return; const ts = new Date(deadlineInput).getTime(); if (ts > Date.now()) onUpdate({ ...data, deadlineTimestamp: ts, locked: false }); else toast("Deadline must be future", "error"); };
+  const forceLock = () => onUpdate({ ...data, locked: true });
+  
+  return (
+    <div>
+      <div className="card">
+        <div className="card-title">⏰ DEADLINE CONTROL</div>
+        <input type="datetime-local" value={deadlineInput} onChange={e => setDeadlineInput(e.target.value)} style={{ marginBottom: 10 }} />
+        <button className="btn btn-primary btn-sm" onClick={setDeadline}>Set Deadline</button>
+        <button className="btn btn-outline btn-sm" onClick={forceLock} style={{ marginLeft: 8 }}>Lock Now</button>
+      </div>
+      <div className="card">
+        <div className="card-title">⚽ ADD SCORERS (after matches)</div>
+        <div style={{ display: "flex", gap: 8 }}><PlayerSearch value={scorerInput} onChange={setScorerInput} placeholder="Search player" /><button className="btn btn-primary btn-sm" onClick={addScorer}>Add Scorer</button></div>
+        <div className="flex-tags">{data.scorers.map(s => <span key={s} className="chip chip-scored">{s} ({PLAYER_TO_TEAM[s] || "?"}) <button onClick={() => removeScorer(s)} style={{ background: "none", border: "none", color: "white", marginLeft: 6 }}>✖</button></span>)}</div>
+      </div>
+      <div className="card">
+        <div className="card-title">🚫 BAN PLAYERS</div>
+        <div style={{ display: "flex", gap: 8 }}><PlayerSearch value={banInput} onChange={setBanInput} placeholder="Search" /><button className="btn btn-outline btn-sm" onClick={addBan}>Ban</button></div>
+        <div className="flex-tags">{data.bannedPlayers.map(b => <span key={b} className="chip"><span style={{ color: "#fca5a5" }}>{b}</span> <button onClick={() => removeBan(b)} style={{ background: "none", border: "none", color: "#fca5a5", marginLeft: 6 }}>✖</button></span>)}</div>
+      </div>
+      <div className="card">
+        <div className="card-title">💰 PAYMENTS</div>
+        {data.entries.map(e => <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}><input type="checkbox" checked={e.paid} onChange={() => togglePaid(e.id)} /><span>{e.name}</span><span className="muted">{e.players.join(", ")}</span></div>)}
+      </div>
+    </div>
+  );
+};
+
+// Main App
+const App = () => {
+  const [data, setData] = useState(null);
+  const [tab, setTab] = useState("enter");
+  
+  useEffect(() => {
+    setData(loadLocal());
+  }, []);
+  
+  const updateData = useCallback((newData) => {
+    const saved = { ...newData, version: Date.now() };
+    saveLocal(saved);
+    setData(saved);
+  }, []);
+  
+  if (!data) return <div className="wrap" style={{ paddingTop: 40 }}>Loading...</div>;
+  
+  return (
+    <ToastProvider>
+      <div className="app">
+        <div className="wrap">
+          <div className="header">
+            <div className="logo-group">
+              <div className="badge">⚽</div>
+              <div className="logo-text"><h1>5GS</h1><p>FIVE GOALSCORER · GW{data.gameweek}</p></div>
+            </div>
+            <div className="header-right">
+              {data.locked ? <span className="lock-badge">LOCKED</span> : <span className="open-badge">OPEN</span>}
+            </div>
+          </div>
+          <div className="info-banner">
+            <div className="stats-row">
+              <div className="stat-item"><span className="stat-label">PRIZE POT</span><span className="stat-number gold">£{data.cumulativePrizePot.toFixed(2)}</span></div>
+              <div className="stat-item"><span className="stat-label">ENTRIES</span><span className="stat-number green">{data.entries.length}</span></div>
+            </div>
+            <TimerLock data={data} onUpdate={updateData} />
+          </div>
+          <div className="tab-bar">
+            <button className={`tab-btn  ""`} onClick={() => setTab("enter")}>ENTER</button>
+            <button className={`tab-btn  ""`} onClick={() => setTab("fixtures")}>FIXTURES</button>
+            <button className={`tab-btn  ""`} onClick={() => setTab("results")}>RESULTS</button>
+            <button className={`tab-btn  ""`} onClick={() => setTab("admin")}>ADMIN</button>
+          </div>
+          {tab === "enter" && <EnterPanel data={data} onUpdate={updateData} />}
+          {tab === "fixtures" && <FixturesTab data={data} />}
+          {tab === "results" && <ResultsTab data={data} />}
+          {tab === "admin" && <AdminPanel data={data} onUpdate={updateData} />}
+        </div>
+      </div>
+    </ToastProvider>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
